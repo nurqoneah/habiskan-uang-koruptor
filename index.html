@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habiskan Uang Koruptor</title>
+<meta name="claude:search" content="Game belanja satir: pilih kasus korupsi besar di Indonesia, lalu habiskan nilai kerugian negaranya untuk gorengan, makan bergizi, gaji guru, puskesmas, sekolah, sampai MRT. Penghitung uang besar di atas menyusut saat kamu belanja, lalu struk belanja bisa disalin. Mirip Spend Bill Gates' Money versi Indonesia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: satir yang serius soal angka, lucu soal belanjaannya
+   IDEA lembaran merah Rp100.000 dan struk kasir minimarket
+   PICTURE pita marun berisi penghitung sisa uang raksasa + deretan gepokan uang merah yang menghilang saat belanja
+   COLOUR marun #4a0a12 pita, merah uang #f05a6e, emas #ffcc29 aksen, putih/kertas, malam #140b0c
+   TYPE Plus Jakarta Sans 800 + Plus Jakarta Sans; JetBrains Mono hanya untuk struk
+   LAYOUT pita penuh di atas (judul, pilih kasus, angka, gepokan), grid barang, struk di kanan; HP: tumpuk, sisa uang jadi bar lengket */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140b0c);--ink:light-dark(#1d0b0e,#f6eaeb);--soft:light-dark(#6e5357,#bfa3a7);--card:light-dark(#fbf3f4,#221416);--line:light-dark(#ecd9db,#3a2427);--maroon:#4a0a12;--note:#f05a6e;--gold:#ffcc29;--paper:light-dark(#ffffff,#1b1012)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--maroon);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance;font-weight:800}
+.lede{margin:10px 0 0;max-width:60ch;color:#f3d6da}
+.pick{display:flex;flex-direction:column;gap:6px;min-width:260px;flex:0 1 380px}
+.pick label{font-size:14px;color:#f3d6da}
+select{font:600 16px/1.2 "Plus Jakarta Sans",sans-serif;padding:12px 14px;border-radius:10px;border:2px solid #ffffff55;background:#2c050a;color:#fff;min-height:48px;width:100%}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.meter{margin-top:28px;display:grid;gap:6px}
+.meter small{font-size:15px;color:#f3d6da}
+.big{font-weight:800;font-size:clamp(34px,7.5vw,88px);line-height:1;letter-spacing:-.03em;color:var(--gold);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sub{font-size:15px;color:#f3d6da}
+.sub b{color:#fff}
+.stack{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:5px;margin-top:22px}
+.bill{aspect-ratio:2.1/1;border-radius:3px;background:linear-gradient(90deg,var(--note) 0 62%,#ff8a99 62% 70%,var(--note) 70%);box-shadow:0 3px 0 #2c050a,inset 0 0 0 1px #ffffff40;transition:opacity .5s,transform .5s}
+.bill.gone{opacity:.12;transform:translateY(6px)}
+.bar{position:sticky;top:0;z-index:5;background:var(--maroon);color:#fff;border-top:1px solid #ffffff22;padding:10px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar strong{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{flex:1 1 160px;height:10px;border-radius:9px;background:#ffffff26;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.pct{font-size:14px;white-space:nowrap;color:#f3d6da}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+.hint{color:var(--soft);margin:0 0 18px;font-size:15px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.cats button{font:600 15px "Plus Jakarta Sans",sans-serif;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 14px;border-radius:999px;min-height:44px;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.item .ico{width:52px;height:52px}
+.item h3{margin:0;font-size:17px;line-height:1.25}
+.price{font-weight:800;font-size:18px;white-space:nowrap}
+.src{font-size:13px;color:var(--soft);line-height:1.4;flex:1}
+.ctl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+.ctl button,.ctl input{height:44px;border-radius:10px;font:700 16px "Plus Jakarta Sans",sans-serif}
+.ctl button{border:0;cursor:pointer;background:var(--maroon);color:#fff}
+.ctl button.buy{background:var(--note);color:#2c050a}
+.ctl button:disabled{opacity:.35;cursor:not-allowed}
+.ctl input{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);text-align:center;width:100%;font-variant-numeric:tabular-nums}
+.maxb{font:600 14px "Plus Jakarta Sans",sans-serif;background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;padding:6px 0;align-self:start;min-height:32px}
+.item.has{border-color:var(--note);box-shadow:inset 0 0 0 1px var(--note)}
+.rcpt{position:sticky;top:64px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:22px 20px 26px;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;box-shadow:0 1px 0 var(--line);mask:radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) 0 0/16px 100% repeat-x}
+.rcpt h2{font:800 20px "Plus Jakarta Sans",sans-serif;text-align:center;margin:0}
+.rcpt .c{text-align:center;color:var(--soft);font-size:13px;margin:2px 0 12px}
+.dash{border:0;border-top:1.5px dashed var(--line);margin:10px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.row span:last-child{white-space:nowrap;text-align:right}
+.row.t{font-weight:700;font-size:15px}
+.lines{max-height:320px;overflow:auto}
+.empty{color:var(--soft);text-align:center;padding:14px 0}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.acts button{flex:1 1 120px;min-height:44px;border-radius:10px;font:700 15px "Plus Jakarta Sans",sans-serif;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg)}
+.acts button.ghost{background:none;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:8px}
+.fact{border-top:3px solid var(--note);padding-top:12px}
+.fact b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fact span{color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--soft);max-width:80ch}
+footer{background:var(--maroon);color:#f3d6da;font-size:14px}
+footer a{color:#fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.on{opacity:1}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.rcpt{position:static}}
+@media(max-width:600px){.stack{grid-template-columns:repeat(10,minmax(0,1fr))}.bill:nth-child(n+31){display:none}.grid{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.bill,.track i{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero band">
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Habiskan Uang Koruptor</h1>
+      <p class="lede">Pilih satu kasus, lalu belanjakan nilai kerugian negaranya untuk hal-hal yang seharusnya bisa dibiayai. Spoiler: susah banget habisnya.</p>
+    </div>
+    <div class="pick">
+      <label for="kasus">Kasus</label>
+      <select id="kasus"></select>
+    </div>
+  </div>
+  <div class="meter">
+    <small>Sisa uang yang bisa kamu belanjakan</small>
+    <div class="big" id="sisa">Rp0</div>
+    <div class="sub" id="meta"></div>
+  </div>
+  <div class="stack" id="stack" aria-hidden="true"></div>
+</div>
+</header>
+<div class="bar" role="status">
+  <span>Sisa <strong id="sisa2">Rp0</strong></span>
+  <div class="track"><i id="fill"></i></div>
+  <span class="pct" id="pct">0% terpakai</span>
+</div>
+
+<main class="band">
+<div class="wrap main">
+  <section>
+    <h2>Mau dibelanjakan apa?</h2>
+    <p class="hint">Harga resmi diberi sumber; yang bertanda “perkiraan” adalah harga pasaran kasar.</p>
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <aside class="rcpt" aria-label="Struk belanja">
+    <h2>STRUK RAKYAT</h2>
+    <div class="c" id="rc-case"></div>
+    <hr class="dash">
+    <div class="lines" id="lines"></div>
+    <hr class="dash">
+    <div class="row t"><span>TOTAL</span><span id="tot">Rp0</span></div>
+    <div class="row"><span>Sisa</span><span id="rs">Rp0</span></div>
+    <hr class="dash">
+    <div class="c">Terima kasih sudah belanja pakai uang rakyat.</div>
+    <div class="acts">
+      <button id="copy">Salin struk</button>
+      <button id="reset" class="ghost">Kosongkan</button>
+    </div>
+  </aside>
+</div>
+</main>
+
+<section class="band" style="background:var(--card)">
+<div class="wrap">
+  <h2>Biar kebayang besarnya</h2>
+  <div class="facts" id="facts"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Semua kasus di game ini</h2>
+  <p class="hint">Diurutkan dari kerugian terbesar. Klik baris untuk memainkannya.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Kasus</th><th>Periode</th><th style="text-align:right">Kerugian negara</th><th>Asal angka</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <p class="note">Angka kerugian diambil dari pemberitaan media nasional yang mengutip Kejaksaan Agung, KPK, audit BPK/BPKP, atau putusan pengadilan. Sebagian angka masih diperdebatkan dan bisa berubah di tingkat banding; kasus timah misalnya sudah termasuk kerugian lingkungan sekitar Rp271 triliun. Game ini menampilkan kasus, bukan menuduh orang, dan tidak menggantikan putusan pengadilan.</p>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">Dibuat sebagai proyek portofolio. Data harga & kasus dikumpulkan Desember 2026: CNN Indonesia, Kompas, Tempo, Antara, Katadata, Bisnis.com, Detik. Penduduk Indonesia dihitung sekitar 284 juta jiwa.</div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const T=1e12,M=1e9,J=1e6;
+const CASES=[
+ {id:"timah",n:"Tata niaga timah (PT Timah)",p:"2015–2022",v:300*T,s:"Audit BPKP, termasuk kerugian lingkungan"},
+ {id:"pertamina",n:"Tata kelola minyak mentah Pertamina",p:"2018–2023",v:285.017*T,s:"Kejaksaan Agung (angka lain: Rp193,7 T)"},
+ {id:"blbi",n:"Bantuan Likuiditas Bank Indonesia (BLBI)",p:"1998",v:138*T,s:"Audit BPK"},
+ {id:"asabri",n:"Investasi PT Asabri",p:"2012–2019",v:22.7*T,s:"Kejaksaan Agung, audit BPK"},
+ {id:"jiwasraya",n:"Investasi Jiwasraya",p:"2008–2018",v:16.8*T,s:"Audit BPK"},
+ {id:"pis",n:"Pengangkutan minyak PT Pertamina International Shipping",p:"vonis Feb 2026",v:9.42*T,s:"Putusan Pengadilan Tipikor Jakarta"},
+ {id:"garuda",n:"Pengadaan pesawat Garuda Indonesia",p:"2011–2021",v:8.8*T,s:"Kejaksaan Agung"},
+ {id:"bts",n:"BTS 4G BAKTI Kominfo",p:"2020–2022",v:8.032*T,s:"Audit BPKP"},
+ {id:"ektp",n:"Pengadaan e-KTP",p:"2011–2012",v:2.3*T,s:"KPK, audit BPKP"},
+ {id:"zircon",n:"Tambang zircon Kalimantan Tengah",p:"vonis Nov 2026",v:1.3*T,s:"Putusan Pengadilan Tipikor"},
+ {id:"lpei",n:"Pembiayaan syariah LPEI",p:"vonis Sep 2026",v:992.82*M,s:"Putusan pengadilan (perkara KPK)"},
+ {id:"cpo",n:"Fasilitas ekspor CPO & minyak goreng",p:"2021–2022",v:6.047*T,s:"Kejaksaan Agung (kerugian perekonomian Rp12,3 T tidak dihitung)"},
+ {id:"dutapalma",n:"Perkebunan sawit Duta Palma",p:"sidang 2026",v:4.7*T,s:"Keterangan BPKP di sidang, belum termasuk US$7,8 juta"},
+ {id:"chromebook",n:"Pengadaan Chromebook Kemendikbudristek",p:"2020–2022",v:1.56*T,s:"Putusan Pengadilan Tipikor, berdasar audit BPKP"},
+ {id:"haji",n:"Pembagian kuota haji tambahan",p:"2023–2024",v:622.09*M,s:"Audit BPK, dipakai dalam dakwaan KPK"},
+ {id:"satelit",n:"Proyek satelit slot orbit Kemhan",p:"2015–2016",v:306.8*M,s:"Dakwaan jaksa"}
+].sort((a,b)=>b.v-a.v);
+const ITEMS=[
+ {id:"gorengan",c:"Jajan",n:"Gorengan",v:2000,s:"Perkiraan harga warung",ic:"g"},
+ {id:"esteh",c:"Jajan",n:"Es teh manis",v:5000,s:"Perkiraan harga warung",ic:"t"},
+ {id:"mbg",c:"Sosial",n:"Seporsi Makan Bergizi Gratis",v:10000,s:"Anggaran bahan makanan per porsi, BGN 2026",ic:"m"},
+ {id:"padang",c:"Jajan",n:"Nasi Padang rendang",v:25000,s:"Perkiraan harga rumah makan",ic:"p"},
+ {id:"honorer",c:"Pendidikan",n:"Insentif guru honorer selama setahun",v:400000*12,s:"Rp400 ribu/bulan, insentif pusat 2026",ic:"r"},
+ {id:"ukt",c:"Pendidikan",n:"Biaya kuliah S1 di PTN sampai lulus",v:80*J,s:"Perkiraan: 8 semester × ±Rp10 juta UKT",ic:"k"},
+ {id:"motor",c:"Barang",n:"Motor matic baru",v:20*J,s:"Perkiraan harga OTR",ic:"o"},
+ {id:"ump",c:"Sosial",n:"Gaji UMP Jakarta selama setahun",v:5729876*12,s:"UMP DKI 2026 Rp5.729.876/bulan",ic:"u"},
+ {id:"rumah",c:"Sosial",n:"Rumah subsidi",v:166*J,s:"Batas harga FLPP Jawa (ketetapan 2023)",ic:"h"},
+ {id:"puskesmas",c:"Kesehatan",n:"Puskesmas baru",v:6*M,s:"Kisaran proyek daerah Rp5,5–7 miliar",ic:"s"},
+ {id:"sr",c:"Pendidikan",n:"Sekolah Rakyat berasrama",v:150*M,s:"Estimasi Kementerian PU per unit",ic:"e"},
+ {id:"mrt",c:"Infrastruktur",n:"MRT Jakarta fase 1 (16 km)",v:16*T,s:"Biaya Lebak Bulus–Bundaran HI",ic:"x"},
+ {id:"whoosh",c:"Infrastruktur",n:"Kereta cepat Jakarta–Bandung",v:118.37*T,s:"US$7,27 miliar termasuk cost overrun",ic:"w"},
+ {id:"mie",c:"Kebutuhan",n:"Mi instan sebungkus",v:3500,s:"Perkiraan harga warung",ic:"i"},
+ {id:"pertalite",c:"Kebutuhan",n:"Pertalite 1 liter",v:10000,s:"Harga resmi Pertamina, Desember 2026",ic:"f"},
+ {id:"beras",c:"Kebutuhan",n:"Beras medium 5 kg",v:13500*5,s:"HET zona 1 Rp13.500/kg (Bapanas 2025)",ic:"b"},
+ {id:"bpjs",c:"Kesehatan",n:"BPJS Kesehatan kelas 3 setahun untuk satu orang",v:42000*12,s:"Iuran Rp42.000/bulan, 2026",ic:"j"},
+ {id:"seragam",c:"Pendidikan",n:"Seragam, tas & sepatu sekolah",v:500000,s:"Perkiraan harga pasar",ic:"y"},
+ {id:"kip",c:"Pendidikan",n:"Biaya hidup KIP Kuliah satu semester",v:950000*6,s:"Klaster 2: Rp950 ribu/bulan × 6",ic:"q"},
+ {id:"laptop",c:"Pendidikan",n:"Laptop untuk satu siswa",v:6*J,s:"Perkiraan harga laptop pelajar",ic:"l"}
+];
+const ICONS={
+ g:'<ellipse cx="26" cy="32" rx="20" ry="11" fill="#e3a23b"/><ellipse cx="26" cy="29" rx="16" ry="7" fill="#f2c46a"/><path d="M14 30l4-3 3 3 4-3 3 3 4-3 4 3" stroke="#b9761f" stroke-width="2" fill="none"/>',
+ t:'<path d="M15 12h22l-3 32H18z" fill="#b5542a"/><path d="M16 18h20l-1 8H17z" fill="#fff" opacity=".35"/><rect x="28" y="4" width="3" height="16" fill="#f05a6e"/>',
+ m:'<rect x="6" y="14" width="40" height="28" rx="5" fill="#9aa3ad"/><rect x="10" y="18" width="15" height="10" rx="2" fill="#fff"/><rect x="28" y="18" width="14" height="10" rx="2" fill="#4c9a3e"/><rect x="10" y="30" width="32" height="8" rx="2" fill="#e8a33b"/>',
+ p:'<path d="M6 30h40a20 12 0 0 1-40 0z" fill="#c8102e"/><ellipse cx="26" cy="28" rx="18" ry="6" fill="#fff"/><ellipse cx="22" cy="26" rx="7" ry="4" fill="#6a2b14"/><circle cx="32" cy="26" r="3" fill="#4c9a3e"/>',
+ r:'<rect x="8" y="10" width="36" height="24" rx="2" fill="#2f5d3a"/><path d="M14 18h14M14 24h20" stroke="#fff" stroke-width="2"/><rect x="22" y="34" width="8" height="10" fill="#7a4a24"/>',
+ k:'<path d="M26 10L4 20l22 10 22-10z" fill="#1d0b0e"/><path d="M14 25v9c6 5 18 5 24 0v-9l-12 5z" fill="#3a2427"/><path d="M44 21v12" stroke="#ffcc29" stroke-width="2"/>',
+ o:'<circle cx="13" cy="36" r="8" fill="#1d0b0e"/><circle cx="40" cy="36" r="8" fill="#1d0b0e"/><path d="M13 36l9-14h12l6 14" stroke="#c8102e" stroke-width="5" fill="none"/><rect x="30" y="16" width="10" height="4" rx="2" fill="#1d0b0e"/>',
+ u:'<rect x="6" y="14" width="40" height="24" rx="3" fill="#f05a6e"/><rect x="10" y="18" width="32" height="16" rx="2" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="26" cy="26" r="5" fill="#fff"/>',
+ h:'<path d="M6 26L26 10l20 16v18H6z" fill="#e8a33b"/><path d="M6 26L26 10l20 16" stroke="#c8102e" stroke-width="4" fill="none"/><rect x="21" y="32" width="10" height="12" fill="#6a2b14"/>',
+ s:'<rect x="6" y="16" width="40" height="28" fill="#fff" stroke="#9aa3ad" stroke-width="2"/><rect x="20" y="8" width="12" height="10" fill="#4c9a3e"/><path d="M26 22v14M19 29h14" stroke="#c8102e" stroke-width="5"/>',
+ e:'<rect x="4" y="20" width="44" height="24" fill="#f2c46a"/><path d="M2 22L26 8l24 14" fill="#c8102e"/><g fill="#fff"><rect x="9" y="26" width="7" height="7"/><rect x="22" y="26" width="7" height="7"/><rect x="35" y="26" width="7" height="7"/></g>',
+ x:'<rect x="4" y="12" width="44" height="26" rx="8" fill="#1d4fa8"/><rect x="9" y="17" width="12" height="9" rx="2" fill="#cfe3ff"/><rect x="25" y="17" width="12" height="9" rx="2" fill="#cfe3ff"/><circle cx="14" cy="42" r="3" fill="#1d0b0e"/><circle cx="38" cy="42" r="3" fill="#1d0b0e"/>',
+ w:'<path d="M2 36c0-14 14-22 30-22h14v22z" fill="#d7dde3"/><path d="M2 36c0-8 8-14 18-14h26v6H18" fill="#c8102e"/><rect x="24" y="17" width="16" height="5" rx="2" fill="#1d0b0e"/>',
+ i:'<rect x="8" y="10" width="36" height="32" rx="4" fill="#f2c46a"/><path d="M12 22c4-4 6 4 10 0s6 4 10 0 6 4 8 0M12 30c4-4 6 4 10 0s6 4 10 0 6 4 8 0" stroke="#c8102e" stroke-width="2.5" fill="none"/>',
+ f:'<rect x="10" y="10" width="22" height="34" rx="3" fill="#2f7a3e"/><rect x="14" y="14" width="14" height="10" rx="2" fill="#dff1e3"/><path d="M32 18h6l4 6v14a3 3 0 0 1-6 0V28h-4" stroke="#1d0b0e" stroke-width="3" fill="none"/>',
+ b:'<path d="M12 14h28l4 30H8z" fill="#efe6d2"/><path d="M12 14l4-6h20l4 6" fill="#d9ccb0"/><rect x="16" y="24" width="20" height="10" rx="2" fill="#4c9a3e"/>',
+ j:'<rect x="5" y="12" width="42" height="28" rx="4" fill="#2f7a3e"/><rect x="5" y="18" width="42" height="5" fill="#1f5a2d"/><rect x="10" y="28" width="14" height="7" rx="1" fill="#fff"/><circle cx="38" cy="32" r="4" fill="#ffcc29"/>',
+ y:'<path d="M14 10l-8 8 5 6 3-3v23h24V21l3 3 5-6-8-8h-7a5 5 0 0 1-10 0z" fill="#fff" stroke="#9aa3ad" stroke-width="2"/><rect x="14" y="30" width="24" height="14" fill="#c8102e"/>',
+ q:'<rect x="8" y="8" width="36" height="36" rx="4" fill="#1d4fa8"/><path d="M26 14L14 20l12 6 12-6z" fill="#fff"/><path d="M18 23v6c4 3 12 3 16 0v-6l-8 4z" fill="#cfe3ff"/><rect x="14" y="34" width="24" height="4" rx="2" fill="#ffcc29"/>',
+ l:'<rect x="10" y="10" width="32" height="22" rx="2" fill="#1d0b0e"/><rect x="13" y="13" width="26" height="16" fill="#8fd3ff"/><path d="M4 36h44l-4 6H8z" fill="#9aa3ad"/>'
+};
+const POP=284e6, UMPY=5729876*12, NB=50;
+const $=id=>document.getElementById(id);
+const fmt=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const short=n=>{const a=Math.abs(n);if(a>=T)return "Rp"+(n/T).toLocaleString("id-ID",{maximumFractionDigits:2})+" triliun";if(a>=M)return "Rp"+(n/M).toLocaleString("id-ID",{maximumFractionDigits:2})+" miliar";if(a>=J)return "Rp"+(n/J).toLocaleString("id-ID",{maximumFractionDigits:1})+" juta";return fmt(n)};
+const num=n=>n.toLocaleString("id-ID",{maximumFractionDigits:0});
+let st={c:"bts",q:{},cat:"Semua"};
+try{const s=JSON.parse(localStorage.getItem("huk")||"null");if(s&&s.q)st=Object.assign(st,s)}catch(e){}
+const cur=()=>CASES.find(c=>c.id===st.c)||CASES[0];
+const spent=()=>ITEMS.reduce((a,i)=>a+(st.q[i.id]||0)*i.v,0);
+const save=()=>{try{localStorage.setItem("huk",JSON.stringify(st))}catch(e){}};
+$("kasus").innerHTML=CASES.map(c=>`<option value="${c.id}">${c.n} · ${short(c.v)}</option>`).join("");
+$("stack").innerHTML='<div class="bill"></div>'.repeat(NB);
+$("tb").innerHTML=CASES.map(c=>`<tr data-id="${c.id}" style="cursor:pointer"><td>${c.n}</td><td>${c.p}</td><td class="n">${short(c.v)}</td><td>${c.s}</td></tr>`).join("");
+const cats=["Semua",...new Set(ITEMS.map(i=>i.c))];
+function drawCats(){$("cats").innerHTML=cats.map(c=>`<button data-c="${c}" aria-pressed="${st.cat===c}">${c}</button>`).join("")}
+function drawGrid(){
+ const list=ITEMS.filter(i=>st.cat==="Semua"||i.c===st.cat).sort((a,b)=>a.v-b.v);
+ $("grid").innerHTML=list.map(i=>`<div class="item" data-id="${i.id}">
+  <svg class="ico" viewBox="0 0 52 52" aria-hidden="true">${ICONS[i.ic]}</svg>
+  <h3>${i.n}</h3><div class="price">${short(i.v)}</div><div class="src">${i.s}</div>
+  <div class="ctl"><button class="sell" aria-label="Jual ${i.n}">−</button><input id="q-${i.id}" inputmode="numeric" aria-label="Jumlah ${i.n}" value="0"><button class="buy" aria-label="Beli ${i.n}">+</button></div>
+  <button class="maxb">Borong sebanyak mungkin</button></div>`).join("");
+ update();
+}
+let shown=0,raf=0;
+function animate(to){
+ cancelAnimationFrame(raf);
+ if(document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches){shown=to;paint();return}
+ const from=shown,t0=performance.now();
+ const step=t=>{const k=Math.min(1,(t-t0)/450);shown=from+(to-from)*(1-(1-k)**3);paint();if(k<1)raf=requestAnimationFrame(step)};
+ raf=requestAnimationFrame(step);
+}
+function paint(){$("sisa").textContent=fmt(shown)}
+function update(){
+ const c=cur(),sp=spent(),left=c.v-sp,frac=left/c.v;
+ $("kasus").value=c.id;
+ animate(left);
+ $("sisa2").textContent=short(left);$("rs").textContent=short(left);
+ $("fill").style.width=(100-frac*100)+"%";
+ const used=sp/c.v*100;
+ $("pct").textContent=(used>0&&used<0.01?"<0,01":used.toLocaleString("id-ID",{maximumFractionDigits:2}))+"% terpakai";
+ $("meta").innerHTML=`Dari total <b>${short(c.v)}</b> · ${c.n} (${c.p})`;
+ const keep=Math.ceil(frac*NB-1e-9);
+ [...$("stack").children].forEach((b,k)=>b.classList.toggle("gone",k>=keep));
+ for(const i of ITEMS){
+  const card=document.querySelector(`.item[data-id="${i.id}"]`);if(!card)continue;
+  const q=st.q[i.id]||0,inp=card.querySelector("input");
+  if(document.activeElement!==inp)inp.value=num(q);
+  card.classList.toggle("has",q>0);
+  card.querySelector(".sell").disabled=q<=0;
+  card.querySelector(".buy").disabled=left<i.v;
+  card.querySelector(".maxb").disabled=left<i.v;
+ }
+ const bought=ITEMS.filter(i=>st.q[i.id]>0);
+ $("rc-case").textContent=c.n;
+ $("lines").innerHTML=bought.length?bought.map(i=>`<div class="row"><span>${num(st.q[i.id])}× ${i.n}</span><span>${short(st.q[i.id]*i.v)}</span></div>`).join(""):'<div class="empty">Keranjang masih kosong.<br>Mulai dari gorengan?</div>';
+ $("tot").textContent=short(sp);
+ const facts=[
+  [num(c.v/POP),"rupiah untuk setiap orang Indonesia kalau dibagi rata"],
+  [num(c.v/UMPY),"tahun gaji UMP Jakarta, atau "+num(c.v/UMPY/40)+" orang yang bekerja 40 tahun penuh"],
+  [num(c.v/10000),"porsi Makan Bergizi Gratis, cukup "+num(c.v/10000/POP)+" porsi per orang Indonesia"],
+  [num(c.v/(6*M)),"puskesmas baru, sementara Indonesia punya sekitar 10 ribu puskesmas"]
+ ];
+ $("facts").innerHTML=facts.map(f=>`<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("");
+ save();
+}
+function setQ(id,q){
+ const i=ITEMS.find(x=>x.id===id),c=cur();
+ const other=spent()-(st.q[id]||0)*i.v;
+ q=Math.max(0,Math.min(Math.floor(q)||0,Math.floor((c.v-other)/i.v)));
+ st.q[id]=q;update();
+}
+$("grid").addEventListener("click",e=>{
+ const card=e.target.closest(".item");if(!card)return;const id=card.dataset.id,q=st.q[id]||0;
+ if(e.target.closest(".buy"))setQ(id,q+1);
+ else if(e.target.closest(".sell"))setQ(id,q-1);
+ else if(e.target.closest(".maxb"))setQ(id,Infinity);
+});
+$("grid").addEventListener("change",e=>{
+ if(e.target.tagName!=="INPUT")return;
+ const id=e.target.closest(".item").dataset.id;
+ setQ(id,Number(e.target.value.replace(/\D/g,"")));e.target.value=num(st.q[id]||0);
+});
+$("cats").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.cat=b.dataset.c;drawCats();drawGrid()});
+const pickCase=id=>{st.c=id;st.q={};shown=cur().v;update()};
+$("kasus").addEventListener("change",e=>pickCase(e.target.value));
+$("tb").addEventListener("click",e=>{const r=e.target.closest("tr");if(!r)return;pickCase(r.dataset.id);window.scrollTo({top:0,behavior:"smooth"})});
+$("reset").addEventListener("click",()=>{st.q={};update()});
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)};
+$("copy").addEventListener("click",async()=>{
+ const c=cur(),b=ITEMS.filter(i=>st.q[i.id]>0);
+ const txt=["STRUK RAKYAT — "+c.n,"Dana: "+short(c.v),"",...b.map(i=>num(st.q[i.id])+"× "+i.n+" = "+short(st.q[i.id]*i.v)),"","TOTAL: "+short(spent()),"SISA: "+short(c.v-spent())].join("\n");
+ try{await navigator.clipboard.writeText(txt);toast("Struk disalin")}catch(e){toast("Gagal menyalin, coba lagi")}
+});
+function start(d){if(d&&d.q)st=Object.assign(st,d);shown=cur().v-spent();drawCats();drawGrid()}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
