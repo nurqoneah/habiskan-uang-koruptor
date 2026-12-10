@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Habiskan Uang Koruptor</title>
-<meta name="claude:search" content="Game belanja satir: pilih kasus korupsi besar di Indonesia, lalu habiskan nilai kerugian negaranya untuk gorengan, makan bergizi, gaji guru, puskesmas, sekolah, sampai MRT. Penghitung uang besar di atas menyusut saat kamu belanja, lalu struk belanja bisa disalin. Mirip Spend Bill Gates' Money versi Indonesia.">
+<meta name="claude:search" content="Game belanja satir: pilih kasus korupsi besar di Indonesia, lalu habiskan nilai kerugian negaranya untuk gorengan, makan bergizi, gaji guru, puskesmas, sekolah, sampai MRT. Penghitung uang besar di atas menyusut saat kamu belanja, lalu struk belanja bisa disalin atau dijadikan kartu gambar untuk dibagikan. Mirip Spend Bill Gates' Money versi Indonesia.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Habiskan Uang Koruptor">
+<meta property="og:description" content="Rp300 triliun bisa beli apa saja? Pilih kasus korupsi, lalu habiskan uangnya untuk gorengan, sekolah, puskesmas, sampai MRT.">
+<meta property="og:image" content="https://nurqoneah.github.io/habiskan-uang-koruptor/og.png">
+<meta property="og:url" content="https://nurqoneah.github.io/habiskan-uang-koruptor/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -87,6 +93,12 @@ footer{background:var(--maroon);color:#f3d6da;font-size:14px}
 footer a{color:#fff}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s}
 .toast.on{opacity:1}
+.acts button.hot{flex-basis:100%;background:var(--note);border-color:var(--note);color:#2c050a}
+dialog{border:0;border-radius:16px;padding:18px;width:min(440px,94vw);max-height:94vh;overflow:auto;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog img{width:100%;height:auto;border-radius:8px;display:block;background:var(--maroon)}
+dialog h2{font-size:20px;margin:0 0 12px}
+.dmsg{min-height:22px;font-size:14px;color:var(--soft);margin:10px 0 0}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.rcpt{position:static}}
 @media(max-width:600px){.stack{grid-template-columns:repeat(10,minmax(0,1fr))}.bill:nth-child(n+31){display:none}.grid{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:reduce){.bill,.track i{transition:none}}
@@ -138,6 +150,7 @@ footer a{color:#fff}
     <hr class="dash">
     <div class="c">Terima kasih sudah belanja pakai uang rakyat.</div>
     <div class="acts">
+      <button id="mkcard" class="hot">Bikin kartu share</button>
       <button id="copy">Salin struk</button>
       <button id="reset" class="ghost">Kosongkan</button>
     </div>
@@ -168,6 +181,16 @@ footer a{color:#fff}
 <div class="wrap">Dibuat sebagai proyek portofolio. Data harga & kasus dikumpulkan Desember 2026: CNN Indonesia, Kompas, Tempo, Antara, Katadata, Bisnis.com, Detik. Penduduk Indonesia dihitung sekitar 284 juta jiwa.</div>
 </footer>
 <div class="toast" id="toast"></div>
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <h2 id="dlg-t">Kartu hasil belanjamu</h2>
+  <img id="cardimg" alt="Kartu hasil belanja" width="1080" height="1350">
+  <div class="acts">
+    <button id="share">Bagikan</button>
+    <button id="save" class="ghost">Simpan gambar</button>
+    <button id="close" class="ghost">Tutup</button>
+  </div>
+  <p class="dmsg" id="dmsg" role="status"></p>
+</dialog>
 
 <script>
 {
@@ -325,8 +348,68 @@ $("reset").addEventListener("click",()=>{st.q={};update()});
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)};
 $("copy").addEventListener("click",async()=>{
  const c=cur(),b=ITEMS.filter(i=>st.q[i.id]>0);
- const txt=["STRUK RAKYAT — "+c.n,"Dana: "+short(c.v),"",...b.map(i=>num(st.q[i.id])+"× "+i.n+" = "+short(st.q[i.id]*i.v)),"","TOTAL: "+short(spent()),"SISA: "+short(c.v-spent())].join("\n");
+ const txt=["STRUK RAKYAT — "+c.n,"Dana: "+short(c.v),"",...b.map(i=>num(st.q[i.id])+"× "+i.n+" = "+short(st.q[i.id]*i.v)),"","TOTAL: "+short(spent()),"SISA: "+short(c.v-spent()),"",SITE].join("\n");
  try{await navigator.clipboard.writeText(txt);toast("Struk disalin")}catch(e){toast("Gagal menyalin, coba lagi")}
+});
+const SITE="https://nurqoneah.github.io/habiskan-uang-koruptor/";
+const shareText=()=>`Aku menghabiskan ${short(spent())} uang kasus ${cur().n}. Coba habiskan sendiri: ${SITE}`;
+let cardCv=null;
+async function drawCard(){
+ try{await Promise.all(['800 60px "Plus Jakarta Sans"','600 40px "Plus Jakarta Sans"','400 30px "JetBrains Mono"','700 30px "JetBrains Mono"'].map(f=>document.fonts.load(f)))}catch(e){}
+ const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ const x=cv.getContext("2d"),c=cur(),sp=spent(),left=c.v-sp;
+ const P='"Plus Jakarta Sans",system-ui,sans-serif',MO='"JetBrains Mono",ui-monospace,monospace';
+ const fit=(t,mx)=>{if(x.measureText(t).width<=mx)return t;while(t.length&&x.measureText(t+"…").width>mx)t=t.slice(0,-1);return t+"…"};
+ x.fillStyle="#4a0a12";x.fillRect(0,0,W,H);
+ x.fillStyle="#f3d6da";x.font=`600 40px ${P}`;x.fillText("Aku menghabiskan",80,120);
+ let fs=124,big=short(sp);do{x.font=`800 ${fs}px ${P}`;fs-=4}while(x.measureText(big).width>W-160&&fs>40);
+ x.fillStyle="#ffcc29";x.fillText(big,80,240);
+ x.fillStyle="#ffffff";x.font=`600 38px ${P}`;
+ const words=("uang kasus "+c.n).split(" ");let lines=[""];
+ for(const w of words){const t=(lines[lines.length-1]+" "+w).trim();if(x.measureText(t).width>W-160&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t}
+ if(lines.length>2)lines=[lines[0],fit(lines.slice(1).join(" "),W-160)];
+ lines.forEach((l,k)=>x.fillText(l,80,310+k*50));
+ const top=410,bot=1130,L=80,R=W-80;
+ x.fillStyle="#ffffff";x.beginPath();x.moveTo(L,top);x.lineTo(R,top);x.lineTo(R,bot);
+ for(let zx=R;zx>L;zx-=40){x.lineTo(zx-20,bot+18);x.lineTo(Math.max(L,zx-40),bot)}x.closePath();x.fill();
+ const ink="#1d0b0e",soft="#6e5357";
+ const dash=y=>{x.save();x.strokeStyle="#d9c2c5";x.lineWidth=3;x.setLineDash([12,10]);x.beginPath();x.moveTo(L+40,y);x.lineTo(R-40,y);x.stroke();x.restore()};
+ x.textAlign="center";x.fillStyle=ink;x.font=`800 44px ${P}`;x.fillText("STRUK RAKYAT",W/2,480);
+ x.fillStyle=soft;x.font=`400 26px ${MO}`;x.fillText(fit(c.n+" · "+short(c.v),R-L-80),W/2,525);
+ dash(560);
+ const bought=ITEMS.filter(i=>st.q[i.id]>0).sort((a,b)=>st.q[b.id]*b.v-st.q[a.id]*a.v);
+ let y=615;x.font=`400 30px ${MO}`;
+ for(const i of bought.slice(0,6)){const val=short(st.q[i.id]*i.v);x.textAlign="right";x.fillStyle=ink;x.fillText(val,R-40,y);const vw=x.measureText(val).width;x.textAlign="left";x.fillText(fit(num(st.q[i.id])+"× "+i.n,R-L-120-vw),L+40,y);y+=56}
+ if(bought.length>6){x.fillStyle=soft;x.fillText("+"+(bought.length-6)+" barang lainnya",L+40,y);y+=56}
+ y=Math.max(y,940);dash(y-30);
+ const row=(a,b,f)=>{x.font=f;x.textAlign="left";x.fillText(a,L+40,y);x.textAlign="right";x.fillText(b,R-40,y);y+=52};
+ x.fillStyle=ink;row("TOTAL",short(sp),`700 34px ${MO}`);row("SISA",short(left),`400 30px ${MO}`);
+ x.fillStyle=soft;x.textAlign="center";x.font=`400 26px ${MO}`;x.fillText($("pct").textContent+" dari uang kasus ini",W/2,y+10);
+ const nb=25,bw=(W-160-(nb-1)*8)/nb,keep=Math.ceil(left/c.v*nb-1e-9);
+ for(let k=0;k<nb;k++){x.globalAlpha=k<keep?1:.18;x.fillStyle="#f05a6e";x.fillRect(80+k*(bw+8),1170,bw,bw/2.1);x.fillStyle="#ff8a99";x.fillRect(80+k*(bw+8)+bw*.62,1170,bw*.08,bw/2.1)}
+ x.globalAlpha=1;x.textAlign="left";x.fillStyle="#f3d6da";x.font=`600 32px ${P}`;x.fillText("Coba habiskan sendiri:",80,1260);
+ x.fillStyle="#ffcc29";x.font=`800 34px ${P}`;x.fillText(SITE.replace("https://","").replace(/\/$/,""),80,1306);
+ return cv;
+}
+$("mkcard").addEventListener("click",async()=>{
+ if(spent()<=0){toast("Belanja dulu, baru bikin kartu");return}
+ cardCv=await drawCard();$("cardimg").src=cardCv.toDataURL("image/png");$("dmsg").textContent="";
+ const d=$("dlg");if(d.showModal)d.showModal();else d.setAttribute("open","");
+});
+$("close").addEventListener("click",()=>$("dlg").close?$("dlg").close():$("dlg").removeAttribute("open"));
+$("save").addEventListener("click",()=>{
+ if(!cardCv)return;const a=document.createElement("a");a.href=cardCv.toDataURL("image/png");a.download="struk-rakyat-"+cur().id+".png";
+ document.body.appendChild(a);a.click();a.remove();$("dmsg").textContent="Gambar disimpan. Kalau tidak muncul, tekan lama gambar di atas lalu simpan.";
+});
+$("share").addEventListener("click",()=>{
+ if(!cardCv)return;
+ cardCv.toBlob(async b=>{
+  const f=new File([b],"struk-rakyat-"+cur().id+".png",{type:"image/png"});
+  try{
+   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:shareText()});$("dmsg").textContent="";}
+   else{await navigator.clipboard.writeText(shareText());$("dmsg").textContent="Perangkat ini belum bisa berbagi gambar langsung. Teks + link sudah disalin; simpan gambarnya lalu unggah manual."}
+  }catch(e){if(e&&e.name!=="AbortError")$("dmsg").textContent="Gagal membagikan. Coba Simpan gambar."}
+ },"image/png");
 });
 function start(d){if(d&&d.q)st=Object.assign(st,d);shown=cur().v-spent();drawCats();drawGrid()}
 window.claude?.hot?.snapshot?.(()=>st);

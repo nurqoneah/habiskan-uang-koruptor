@@ -9,7 +9,8 @@ Game belanja satir: pilih satu kasus korupsi besar di Indonesia, lalu habiskan n
 - 16 kasus korupsi, dari tata niaga timah (Rp300 T) sampai proyek satelit Kemhan (Rp306,8 M)
 - 20 barang dan proyek dalam 7 kategori, diurutkan dari yang termurah
 - Penghitung sisa uang beranimasi dan 50 gepok uang yang menghilang saat kamu belanja
-- Struk belanja yang bisa disalin
+- Struk belanja yang bisa disalin, plus kartu gambar 1080×1350 untuk dibagikan ke Threads, IG, atau WhatsApp
+- Gambar preview link (og.png) saat link dibagikan
 - Fakta pembanding: dibagi rata per penduduk, setara berapa tahun UMP, berapa puskesmas
 - Progres tersimpan di browser (localStorage)
 - Satu file HTML, tanpa framework dan tanpa build step
